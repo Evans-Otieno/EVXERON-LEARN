@@ -1,4 +1,117 @@
-/* EVXERON LEARN - COURSE PAGE STYLES */
+/* EVXERON LEARN COURSE PAGE */
+
+.course-page {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 20px;
+}
+
+.course-introduction {
+  background: #102b50;
+  color: white;
+  padding: 30px;
+  border-radius: 14px;
+  margin-bottom: 25px;
+}
+
+.course-introduction h1 {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.learning-objectives,
+.units-section,
+.lesson-section,
+.assessment-section,
+.references-section {
+  background: white;
+  padding: 24px;
+  margin-bottom: 22px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+.course-unit {
+  margin: 18px 0;
+  padding: 18px;
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+
+.course-unit h3 {
+  color: #102b50;
+  margin-bottom: 12px;
+}
+
+.lesson-button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 14px;
+  margin: 8px 0;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #1e293b;
+  font-size: 15px;
+}
+
+.lesson-button:hover {
+  background: #dbeafe;
+  border-color: #2563eb;
+}
+
+#lessonContent {
+  line-height: 1.8;
+  min-height: 120px;
+}
+
+.back-button {
+  display: inline-block;
+  padding: 13px 22px;
+  background: #102b50;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  margin: 15px 0;
+}
+
+.back-button:hover {
+  background: #2563eb;
+}
+
+.course-page h2 {
+  color: #102b50;
+  margin-bottom: 15px;
+}
+
+@media (max-width: 600px) {
+  .course-page {
+    padding: 12px;
+  }
+
+  .course-introduction {
+    padding: 20px;
+  }
+
+  .course-introduction h1 {
+    font-size: 24px;
+  }
+
+  .learning-objectives,
+  .units-section,
+  .lesson-section,
+  .assessment-section,
+  .references-section {
+    padding: 16px;
+  }
+
+  .lesson-button {
+    font-size: 14px;
+  }
+}/* EVXERON LEARN - COURSE PAGE STYLES */
 
 #courseUnits {
   display: grid;
