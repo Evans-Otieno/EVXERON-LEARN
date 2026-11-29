@@ -43,96 +43,157 @@ const lessonElement = document.getElementById("lessonContent");
 const assessmentsElement = document.getElementById("assessments");
 const referencesElement = document.getElementById("references");
 
-function showMessage(element, message) {
-  if (element) element.textContent = message;
+function addText(parent, tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  parent.appendChild(element);
+  return element;
 }
 
-function loadCourse() {
-  if (!fileKey) {
-    showMessage(titleElement, "Course Not Found");
-    showMessage(descriptionElement, "Please return to the course catalogue.");
+function addList(parent, heading, items) {
+  if (!items || !items.length) return;
+
+  addText(parent, "h3", heading);
+
+  const list = document.createElement("ul");
+
+  items.forEach(item => {
+    addText(list, "li", item);
+  });
+
+  parent.appendChild(list);
+}
+
+function displayLesson(unitTitle, lesson, unitNumber) {
+  lessonElement.innerHTML = "";
+
+  const lessonTitle =
+    typeof lesson === "string" ? lesson : lesson.title;
+
+  addText(
+    lessonElement,
+    "h3",
+    `Unit ${unitNumber}: ${unitTitle}`
+  );
+
+  addText(lessonElement, "h2", lessonTitle);
+
+  if (typeof lesson === "string") {
+    addText(
+      lessonElement,
+      "p",
+      "Detailed learning materials for this lesson will be added during course development."
+    );
     return;
   }
 
-  const script = document.createElement("script");
-  script.src = `${fileKey}.js`;
+  addList(
+    lessonElement,
+    "Learning Objectives",
+    lesson.objectives
+  );
 
-  script.onload = displayCourse;
+  if (lesson.content) {
+    addText(lessonElement, "h3", "Lecture Notes");
 
-  script.onerror = function () {
-    showMessage(titleElement, "Course Could Not Load");
-    showMessage(
-      descriptionElement,
-      `Please check that ${fileKey}.js exists in your repository.`
-    );
-  };
+    lesson.content.forEach(paragraph => {
+      addText(lessonElement, "p", paragraph);
+    });
+  }
 
-  document.body.appendChild(script);
+  addList(
+    lessonElement,
+    "Examples",
+    lesson.examples
+  );
+
+  addList(
+    lessonElement,
+    "Practical Activities",
+    lesson.practical
+  );
+
+  addList(
+    lessonElement,
+    "Revision Questions",
+    lesson.questions
+  );
+
+  addList(
+    lessonElement,
+    "Suggested Answers",
+    lesson.answers
+  );
+
+  addList(
+    lessonElement,
+    "References and Further Reading",
+    lesson.references
+  );
 }
 
 function displayCourse() {
   const materials = window.EVXERON_MATERIALS?.[fileKey];
 
   if (!materials) {
-    showMessage(titleElement, "Course Materials Not Found");
+    titleElement.textContent = "Course Materials Not Found";
     return;
   }
 
-  showMessage(titleElement, materials.title);
-  showMessage(
-    descriptionElement,
-    `${materials.title} - ${materials.level}. Explore the course units and lessons below.`
-  );
+  titleElement.textContent = materials.title;
 
-  if (objectivesElement) {
-    objectivesElement.innerHTML = `
-      <li>Understand the foundations of ${materials.title}.</li>
-      <li>Study the topics covered in each course unit.</li>
-      <li>Develop relevant academic and practical knowledge.</li>
-      <li>Prepare for further study and course assessments.</li>
-    `;
-  }
+  descriptionElement.textContent =
+    `${materials.title} - ${materials.level}.`;
+
+  objectivesElement.innerHTML = "";
+
+  [
+    `Understand the foundations of ${materials.title}.`,
+    "Develop theoretical and practical knowledge.",
+    "Apply concepts to real-world situations.",
+    "Evaluate problems using academic knowledge."
+  ].forEach(objective => {
+    addText(objectivesElement, "li", objective);
+  });
 
   unitsElement.innerHTML = "";
 
-  let lessonNumber = 0;
+  materials.units.forEach((unit, index) => {
+    const section = document.createElement("section");
+    section.className = "course-unit";
 
-  materials.units.forEach((unit, unitIndex) => {
-    const unitContainer = document.createElement("section");
-    unitContainer.className = "course-unit";
+    addText(
+      section,
+      "h3",
+      `Unit ${index + 1}: ${unit.title}`
+    );
 
-    const heading = document.createElement("h3");
-    heading.textContent = `Unit ${unitIndex + 1}: ${unit.title}`;
-    unitContainer.appendChild(heading);
-
-    unit.lessons.forEach((lesson) => {
-      lessonNumber++;
-
+    unit.lessons.forEach(lesson => {
       const button = document.createElement("button");
       button.className = "lesson-button";
-      button.textContent = `${lessonNumber}. ${lesson}`;
+
+      const lessonTitle =
+        typeof lesson === "string" ? lesson : lesson.title;
+
+      button.textContent = lessonTitle;
 
       button.addEventListener("click", () => {
-        displayLesson(unit.title, lesson, unitIndex + 1);
+        displayLesson(unit.title, lesson, index + 1);
       });
 
-      unitContainer.appendChild(button);
+      section.appendChild(button);
     });
 
-    unitsElement.appendChild(unitContainer);
+    unitsElement.appendChild(section);
   });
 
-  showMessage(
-    assessmentsElement,
-    "Course quizzes, assignments and examinations will be added as the full learning materials are developed."
-  );
+  assessmentsElement.textContent =
+    "Course assessments will be developed alongside the detailed lessons.";
 
-  showMessage(
-    referencesElement,
-    "Academic textbooks, research papers and recommended learning resources will be added to the individual lessons."
-  );
+  referencesElement.textContent =
+    "Recommended textbooks, academic publications and trusted learning resources will be added to each lesson.";
 
-  if (materials.units.length > 0 && materials.units[0].lessons.length > 0) {
+  if (materials.units.length && materials.units[0].lessons.length) {
     displayLesson(
       materials.units[0].title,
       materials.units[0].lessons[0],
@@ -141,26 +202,20 @@ function displayCourse() {
   }
 }
 
-function displayLesson(unitTitle, lessonTitle, unitNumber) {
-  lessonElement.innerHTML = "";
+if (fileKey && unitsElement && lessonElement) {
+  const script = document.createElement("script");
 
-  const heading = document.createElement("h2");
-  heading.textContent = lessonTitle;
+  script.src = `${fileKey}.js`;
 
-  const unitHeading = document.createElement("h3");
-  unitHeading.textContent = `Unit ${unitNumber}: ${unitTitle}`;
+  script.onload = displayCourse;
 
-  const message = document.createElement("p");
-  message.textContent =
-    "This lesson is currently part of the course outline. Detailed university-level lecture notes, explanations, examples, practical activities, references and review questions will be added during the learning-material development stage.";
+  script.onerror = () => {
+    titleElement.textContent = "Course Could Not Load";
+    descriptionElement.textContent =
+      `Check that ${fileKey}.js exists in the repository's main folder.`;
+  };
 
-  lessonElement.appendChild(unitHeading);
-  lessonElement.appendChild(heading);
-  lessonElement.appendChild(message);
-}
-
-if (unitsElement && lessonElement) {
-  loadCourse();
+  document.body.appendChild(script);
 } else {
-  console.error("Course page elements are missing from course.html.");
+  titleElement.textContent = "Course Not Found";
 }
